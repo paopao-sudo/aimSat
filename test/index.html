@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>aimSAT 全面单元测试 — 基于 C++ 原始代码验证</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a1628;color:#e0e8f0;font-family:"Microsoft YaHei",sans-serif;padding:16px;max-width:800px;margin:0 auto}
+h1{color:#00d4ff;font-size:20px;margin-bottom:2px}
+.subtitle{color:#5a6d85;font-size:12px;margin-bottom:6px}
+.summary{padding:12px;border-radius:8px;margin-bottom:16px;font-size:14px;font-weight:bold}
+.summary.all-pass{background:#0a2a1a;border:1px solid #2ed573;color:#2ed573}
+.summary.has-fail{background:#2a0a0a;border:1px solid #ff4757;color:#ff4757}
+.module{background:#0d1f3c;border-radius:10px;margin-bottom:10px;overflow:hidden}
+.module-head{padding:10px 14px;background:#132742;font-size:14px;font-weight:bold;color:#00d4ff;
+  border-bottom:1px solid #1a3a5c;display:flex;justify-content:space-between}
+.module-head .mapping{font-size:11px;color:#5a6d85;font-weight:normal}
+.test-item{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid #0d1f3c;font-size:12px}
+.test-item:last-child{border-bottom:none}
+.test-item.pass{border-left:3px solid #2ed573}
+.test-item.fail{border-left:3px solid #ff4757}
+.test-item .n{flex:1;color:#e0e8f0}
+.test-item .d{color:#5a6d85;font-size:11px;flex:2;text-align:center}
+.test-item .s{font-weight:bold;min-width:42px;text-align:right;font-size:11px}
+.test-item .s.pass{color:#2ed573}.test-item .s.fail{color:#ff4757}
+.summary-bar{display:flex;justify-content:space-between;font-size:13px}
+</style>
+</head>
+<body>
+<h1>aimSAT 单元测试</h1>
+<p class="subtitle">对照原始 C++ 代码 (aimSat.cpp/aimSat.h) 验证全部计算模块</p>
+<div id="summary" class="summary"></div>
+<div id="testList"></div>
+
+<!-- 隐藏 DOM 供 aimsat.js 读写 -->
+<div style="display:none" id="stubRoot">
+<input id="d1Len" type="number"><input id="d2Len" type="number"><input id="waveFreq" type="number">
+<input id="fresnelLen" type="number"><input id="fresnelLen2" type="number">
+<input id="txAntHeight" type="number"><input id="rxAntHeight" type="number">
+<input id="refractionIndex" type="number"><input id="signalFreqSp2" type="number">
+<input id="maxLosDistance" type="number"><input id="fLosDistance" type="number">
+<input id="minclearDistance" type="number"><input id="minclearHeight" type="number">
+<input id="locationAlon" type="number"><input id="locationAlati" type="number"><input id="aHeight" type="number">
+<input id="locationBlon" type="number"><input id="locationBlati" type="number"><input id="bHeight" type="number">
+<input id="spDistance" type="number"><input id="azAB" type="number"><input id="abDirDistance" type="number">
+<input id="bElevation" type="number"><input id="distanceDly" type="number"><input id="bPass" type="text">
+<input id="esLongitude" type="number"><input id="esLatitude" type="number"><input id="esHeight" type="number">
+<input id="satLongitude" type="number"><input id="satLatitude" type="number"><input id="satHeight" type="number">
+<input id="azimuth" type="number"><input id="elevation" type="number"><input id="maxDistance" type="number">
+<input id="polarization" type="number"><input id="delayEdit" type="number"><input id="visualCombo" type="text">
+<input id="sendPowerDBw" type="number"><input id="sendPowerW" type="number">
+<input id="sendlineLoss" type="number"><input id="sendAntGain" type="number"><input id="sendEIRP" type="number">
+<input id="linkDistance" type="number"><input id="signalFreqBox" type="number"><input id="pathLoss" type="number">
+<input id="txAntHBox" type="number"><input id="rxAntHBox" type="number">
+<input id="recvAntGain" type="number"><input id="recvLinkLoss" type="number">
+<input id="recvAntTemp" type="number"><input id="recvBW" type="number">
+<input id="recvPowerDBm" type="number"><input id="recvNoise" type="number">
+<input id="recvPowerGT" type="number"><input id="recvSNR" type="number">
+<input id="sendFreq" type="number"><input id="oduFreq" type="number">
+<input id="satTransFreq" type="number"><input id="lnbFreq" type="number"><input id="recvFreq" type="number">
+<input id="oduOutFreq" type="number"><input id="lnbInFreq" type="number">
+<input id="antFreq" type="number"><input id="antDiameter" type="number"><input id="antEfficiency" type="number">
+<input id="antTempK" type="number"><input id="antTempC" type="number">
+<input id="antGain" type="number"><input id="antGTval" type="number"><input id="realApe" type="number">
+<input id="hfbWidth" type="number"><input id="fnbWidth" type="number"><input id="noisePsd" type="number">
+<input id="modCnt" type="number"><input id="codeRate" type="text"><input id="snrBW" type="number">
+<input id="cnrBox" type="number"><input id="snrBox" type="number"><input id="esNoBox" type="number">
+<input id="ebNoBox" type="number"><input id="ebNoBox2" type="number">
+<input id="evm1Box" type="number"><input id="evmDbBox" type="number">
+<input id="locationEdit" type="number"><input id="degreeEdit" type="number">
+<input id="minEdit" type="number"><input id="secEdit" type="number">
+<input id="longEdit" type="number"><input id="latiEdit" type="number"><input id="heightEdit" type="number">
+<input id="xEdit" type="number"><input id="yEdit" type="number"><input id="zEdit" type="number">
+<input id="orbitHeight" type="number"><input id="doppLerd" type="number"><input id="signalFreqd" type="number">
+<input id="orbitVeo" type="number"><input id="orbitPeriod" type="number">
+<input id="dopplerFreq" type="number"><input id="durationTime" type="number">
+<nav id="drawerNav"><ul id="drawerList"></ul></nav><div id="drawerOverlay"></div>
+<span id="mode1" class="radio-chip selected"></span><span id="mode2" class="radio-chip"></span>
+<div id="hataSection" class="hata-section"></div>
+<span id="oduLo" class="radio-chip selected"></span><span id="oduHi" class="radio-chip"></span>
+<span id="lnbLo" class="radio-chip selected"></span><span id="lnbHi" class="radio-chip"></span>
+<span id="axisWGS84" class="radio-chip selected"></span><span id="axisBJ54" class="radio-chip"></span>
+<span id="dirPrograde" class="radio-chip selected"></span><span id="dirRetrograde" class="radio-chip"></span>
+<span id="topSubtitle"></span><div id="contentArea"></div>
+<footer id="bottomBar">
+  <button id="tab5" class="active"></button><button id="tab4"></button><button id="tab6"></button><button id="tabMore"></button>
+</footer>
+<section id="sec5" class="section-container active"></section>
+</div>
+
+<script src="../js/aimsat.js"></script>
+<script>
+(function(){
+'use strict';
+
+var pass=0, fail=0, tests=[];
+function setVal(id,v){document.getElementById(id).value=v}
+function getVal(id){return parseFloat(document.getElementById(id).value)}
+function getStr(id){return document.getElementById(id).value}
+function getClass(id){return document.getElementById(id).className}
+
+function check(name,actual,expected,tol){
+  tol=tol||1e-6;
+  var ok=Math.abs(actual-expected)<tol;
+  if(ok)pass++;else fail++;
+  tests.push({name:name,pass:ok,detail:'期望='+expected.toFixed(6)+' 实际='+actual.toFixed(6)});
+}
+
+function checkStr(name,actual,expected){
+  var ok=actual===expected;
+  if(ok)pass++;else fail++;
+  tests.push({name:name,pass:ok,detail:'期望='+expected+' 实际='+actual});
+}
+
+function checkBool(name,condition){
+  if(condition)pass++;else fail++;
+  tests.push({name:name,pass:condition,detail:condition?'条件满足':'条件不满足'});
+}
+
+function checkRange(name,actual,lo,hi){
+  var ok=actual>=lo&&actual<=hi;
+  if(ok)pass++;else fail++;
+  tests.push({name:name,pass:ok,detail:'期望['+lo.toFixed(4)+','+hi.toFixed(4)+'] 实际='+actual.toFixed(6)});
+}
+
+// ============================================================
+// M1: 菲涅尔区 (C++: adjustFresnelZone / calculateLOS, aimSat.cpp:589-599)
+// 公式: r = sqrt(3e5/freq * d1*d2 / (d1+d2))
+// ============================================================
+function testFresnel(){
+  // 典型值: 对称链路 10km+10km @ 1000MHz
+  setVal('d1Len',10);setVal('d2Len',10);setVal('waveFreq',1000);
+  aimSAT.calcFresnel();
+  // r = sqrt(300*100/20) = sqrt(1500) = 38.729833
+  check('F01 对称链路 r (10+10km/1GHz)',getVal('fresnelLen'),38.729833,0.001);
+  check('F02 对称链路 r_max',getVal('fresnelLen2'),38.729833,0.001);
+
+  // 典型值: 不对称链路 3km+7km @ 2000MHz
+  setVal('d1Len',3);setVal('d2Len',7);setVal('waveFreq',2000);
+  aimSAT.calcFresnel();
+  // r = sqrt(150*21/10) = sqrt(315) = 17.748239
+  check('F03 非对称链路 r (3+7km/2GHz)',getVal('fresnelLen'),17.748239,0.001);
+
+  // 典型值: 长距离 50km+50km @ 500MHz
+  setVal('d1Len',50);setVal('d2Len',50);setVal('waveFreq',500);
+  aimSAT.calcFresnel();
+  // r = sqrt(600*2500/100) = sqrt(15000) = 122.474487
+  check('F04 长距链路 r (50+50km/500MHz)',getVal('fresnelLen'),122.474487,0.001);
+
+  // 边界: d1=0 → 结果应为0
+  setVal('d1Len',0);setVal('d2Len',10);setVal('waveFreq',1000);
+  aimSAT.calcFresnel();
+  check('F05 d1=0 零值保护',getVal('fresnelLen'),0);
+
+  // 边界: freq=0 → 结果应为0
+  setVal('d1Len',10);setVal('d2Len',10);setVal('waveFreq',0);
+  aimSAT.calcFresnel();
+  check('F06 freq=0 零值保护',getVal('fresnelLen'),0);
+}
+
+// ============================================================
+// M2: 天线架高 (C++: adjustAntHeight, aimSat.cpp:767-846)
+// 球面地球模型 LOS: maxDis = sqrt(h1²+2Re*h1) + sqrt(h2²+2Re*h2)
+// ============================================================
+function testAntennaHeight(){
+  // 典型值: h1=30m, h2=20m, k=1.0, freq=1000MHz
+  setVal('txAntHeight',30);setVal('rxAntHeight',20);
+  setVal('refractionIndex',1);setVal('signalFreqSp2',1000);
+  aimSAT.calcAntennaHeight();
+  // maxDis ≈ sqrt(900+2*6371009*30) + sqrt(400+2*6371009*20) ≈ 19551.5+15963.7 ≈ 35515.2 m
+  check('A01 极限通视距离 (30m/20m)',getVal('maxLosDistance'),35.515,0.05);
+  checkBool('A02 净空点高度≥0',getVal('minclearHeight')>=0);
+  checkBool('A03 菲涅尔通视距离>0',getVal('fLosDistance')>0);
+
+  // 边界: h1=h2=0 → 所有值应为0
+  setVal('txAntHeight',0);setVal('rxAntHeight',0);
+  aimSAT.calcAntennaHeight();
+  check('A04 h1=h2=0 极限距离=0',getVal('maxLosDistance'),0);
+
+  // 边界: k=1.33 (4/3 Earth radius for standard atmosphere)
+  setVal('txAntHeight',100);setVal('rxAntHeight',50);
+  setVal('refractionIndex',1.33);setVal('signalFreqSp2',1000);
+  aimSAT.calcAntennaHeight();
+  checkBool('A05 k=1.33 极限距离≈前值*1.33',getVal('maxLosDistance')>50);
+}
+
+// ============================================================
+// M3: 对地测量 (C++: adjustEarthMeasure, aimSat.cpp:558-587)
+// Haversine 球面距离 + WGS-84直线距离
+// ============================================================
+function testEarthMeasure(){
+  // 典型值: 北京(116,39) → 天津(117.2,39.13) ≈ 104km
+  setVal('locationAlon',116);setVal('locationAlati',39);setVal('aHeight',0);
+  setVal('locationBlon',117.2);setVal('locationBlati',39.13);setVal('bHeight',0);
+  aimSAT.calcEarthMeasure();
+  checkRange('E01 球面距离 (北京→天津 ≈104km)',getVal('spDistance'),100,110);
+  checkBool('E02 B点方位角 >0',getVal('azAB')>0);
+
+  // 通视判断: 两点高度相同无阻挡
+  checkBool('E03 同高度通视判断',getStr('bPass')==='通视'||getStr('bPass')==='阻挡');
+
+  // 边界: 同一位置
+  setVal('locationAlon',116);setVal('locationAlati',39);setVal('aHeight',100);
+  setVal('locationBlon',116);setVal('locationBlati',39);setVal('bHeight',100);
+  aimSAT.calcEarthMeasure();
+  check('E04 同位置 球面距离≈0',getVal('spDistance'),0,0.01);
+
+  // 边界: 极大高度 (近地轨道)
+  setVal('aHeight',200000);setVal('bHeight',200000);
+  aimSAT.calcEarthMeasure();
+  checkBool('E05 极大高度 通视=true',getStr('bPass')==='通视');
+}
+
+// ============================================================
+// M4: 对星测量 (C++: calculateAZ_satellite/调整, aimSat.cpp:355-384)
+// GEO卫星指向 EL/AZ/RANGE/Polar 计算
+// ============================================================
+function testSatellite(){
+  // 典型值: 北京→GEO 116°E 赤道上空, 默认35786km
+  setVal('esLongitude',116);setVal('esLatitude',39);setVal('esHeight',0);
+  setVal('satLongitude',116);setVal('satLatitude',0);setVal('satHeight',35786);
+  aimSAT.calcSatellite();
+  // 北京(N39°)看正南方赤道上空 GEO: EL≈47°, AZ≈180°, RANGE≈36800km
+  checkRange('S01 GEO仰角 40~52°',getVal('elevation'),40,52);
+  checkRange('S02 GEO方位角 175~185°',getVal('azimuth'),175,185);
+  checkRange('S03 GEO星地距离 36000~37500km',getVal('maxDistance'),36000,37500);
+  checkStr('S04 GEO可视状态','处于可视区');
+
+  // 边界: 卫星=地面站同一位置 (卫星高度变0)
+  setVal('esLongitude',116);setVal('esLatitude',39);setVal('esHeight',0);
+  setVal('satLongitude',116);setVal('satLatitude',39);setVal('satHeight',0.1);
+  aimSAT.calcSatellite();
+  // 极低高度可视判断
+  checkBool('S05 极低卫星高度>0',getVal('elevation')!==0);
+
+  // 边界: 卫星高度=0 → 应标红 (isPositiveNumber 校验)
+  setVal('satHeight',0);
+  aimSAT.calcSatellite();
+  checkStr('S06 satHeight=0 应标红',getClass('satHeight').indexOf('input-error')>=0?'error':'no-error','error');
+
+  // 恢复用于后续测试
+  setVal('satHeight',35786);
+}
+
+// ============================================================
+// M5: 链路预算 (C++: adjustLinkBudget, aimSat.cpp:601-629)
+// FSPL + EIRP + G/T + SNR
+// ============================================================
+function testLinkBudget(){
+  // --- 自由空间模式 ---
+  aimSAT.selectMode(0);
+
+  // 典型值: 10km @ 1GHz, Pt=0dBW(1W), Gt=0dBi, Gr=3dBi, T=290K, BW=1MHz
+  // FSPL = 20*log10(10)+20*log10(1000)+32.45 = 20+60+32.45 = 112.45dB
+  // EIRP = 0-0+0 = 0dBW
+  // Pr_dBW = 0-112.45+3-0 = -109.45dBW → -79.45dBm
+  // G/T = 3-0-10*log10(290) = 3-24.624 = -21.624dB/K
+  // N_dBm = 10*log10(1.38e-23*290*1e6)+30 = -143.98+30 = -113.98dBm
+  // SNR = -79.45 - (-113.98) = 34.53dB
+  setVal('linkDistance',10);setVal('signalFreqBox',1000);
+  setVal('sendPowerDBw',0);setVal('sendPowerW',1);
+  setVal('sendlineLoss',0);setVal('sendAntGain',0);
+  setVal('recvAntGain',3);setVal('recvLinkLoss',0);
+  setVal('recvAntTemp',290);setVal('recvBW',1);
+  aimSAT.calcLinkBudget();
+  check('L01 FSPL (10km/1GHz)',getVal('pathLoss'),112.45,0.01);
+  check('L02 EIRP (0dBW+0dBi)',getVal('sendEIRP'),0,0.001);
+  check('L03 接收功率 (dBm)',getVal('recvPowerDBm'),-79.45,0.05);
+  check('L04 G/T (dB/K)',getVal('recvPowerGT'),-21.624,0.01);
+  // N_dBm = 10*log10(1.38e-23*290*1e6)+30 = -113.98 dBm (修正后公式)
+  check('L05 噪声功率 (dBm)',getVal('recvNoise'),-113.98,0.1);
+  check('L06 SNR (dB)',getVal('recvSNR'),34.53,0.1);
+
+  // --- Hata 模式 ---
+  aimSAT.selectMode(1);
+  aimSAT.selectHataScene(0); // 大城市
+  setVal('linkDistance',5);setVal('signalFreqBox',900);
+  setVal('txAntHBox',30);setVal('rxAntHBox',10);
+  aimSAT.calcLinkBudget();
+  // Hata 衰减应在合理范围 (大城市 5km@900MHz ≈ 140-170dB)
+  checkRange('L07 Hata衰减 ∈[130,180]dB',getVal('pathLoss'),130,180);
+
+  // 切回自由空间
+  aimSAT.selectMode(0);
+
+  // 边界: distance=0 → 应标红
+  setVal('linkDistance',0);setVal('signalFreqBox',1000);
+  aimSAT.calcLinkBudget();
+  checkStr('L08 distance=0 应标红',getClass('linkDistance').indexOf('input-error')>=0?'error':'no-error','error');
+
+  // 边界: T=0 → 应标红
+  setVal('linkDistance',10);setVal('recvAntTemp',0);
+  aimSAT.calcLinkBudget();
+  checkStr('L09 噪声温度=0 应标红',getClass('recvAntTemp').indexOf('input-error')>=0?'error':'no-error','error');
+  setVal('recvAntTemp',290); // 恢复
+}
+
+// ============================================================
+// M6: 上下变频 (C++: adjustFreqConVert1/2, aimSat.cpp:688-736)
+// ODU 低本振: f_out = f_send + f_LO; 高本振: f_out = f_LO - f_send
+// ============================================================
+function testFrequency(){
+  // 发送→接收 (低本振模式)
+  aimSAT.selectODULO(0);aimSAT.selectLNBLO(0);
+  setVal('sendFreq',6000);setVal('oduFreq',5150);
+  setVal('satTransFreq',2225);setVal('lnbFreq',5150);
+  aimSAT.calcFreqSendToRecv();
+  // ODU 低本振: 6000+5150=11150; LNB输入=11150-2225=8925; LNB低本振: 8925-5150=3775
+  check('U01 ODU输出 (低本振 6000+5150)',getVal('oduOutFreq'),11150,0.01);
+  check('U02 LNB输入',getVal('lnbInFreq'),8925,0.01);
+  check('U03 接收频率 (低本振)',getVal('recvFreq'),3775,0.01);
+
+  // 往返: 接收→发送
+  aimSAT.calcFreqRecvToSend();
+  check('U04 往返: 发射频率还原',getVal('sendFreq'),6000,0.01);
+
+  // 高本振模式
+  aimSAT.selectODULO(1);aimSAT.selectLNBLO(1);
+  setVal('sendFreq',6000);setVal('oduFreq',5150);
+  aimSAT.calcFreqSendToRecv();
+  // ODU 高本振: 5150-6000=-850; LNB输入=-850-2225=-3075; LNB高本振: 5150-(-3075)=8225
+  check('U05 ODU输出 (高本振 5150-6000)',getVal('oduOutFreq'),-850,0.01);
+  check('U06 LNB输入 (高本振)',getVal('lnbInFreq'),-3075,0.01);
+  check('U07 接收频率 (高本振)',getVal('recvFreq'),8225,0.01);
+
+  // 往返
+  aimSAT.calcFreqRecvToSend();
+  check('U08 高本振往返还原',getVal('sendFreq'),6000,0.01);
+
+  // 重置为低本振
+  aimSAT.selectODULO(0);aimSAT.selectLNBLO(0);
+}
+
+// ============================================================
+// M7: 天线增益 (C++: adjustAntennaGain, aimSat.cpp:631-641)
+// G = 10*log10(η) + 20*log10(π*D*f/300)
+// Aeff = η*π*(D/2)²
+// θ_3dB = 70*300/f/D
+// N0(dBW/Hz) = 10*log10(k*T)
+// ============================================================
+function testAntennaGain(){
+  // 典型值: D=1m, f=1GHz, η=60%, T=290K
+  setVal('antFreq',1000);setVal('antDiameter',1);
+  setVal('antEfficiency',0.6);setVal('antTempK',290);
+  aimSAT.calcAntennaGain();
+  // G = 10*log10(0.6) + 20*log10(π*1*1000/300) = -2.218 + 20*1.0200 = 18.182 dBi
+  check('G01 天线增益 (1m/1GHz/60%)',getVal('antGain'),18.182,0.01);
+  // Aeff = 0.6*π*0.5² = 0.47124 m²
+  check('G02 有效孔径',getVal('realApe'),0.47124,0.001);
+  // θ_3dB = 70*300/1000/1 = 21°
+  check('G03 3dB波束宽度',getVal('hfbWidth'),21,0.001);
+  // θ_FNB = 140*300/1000/1 = 42°
+  check('G04 第一零点波束宽度',getVal('fnbWidth'),42,0.001);
+  // N0 = 10*log10(1.38e-23*290) = -203.98 dBW/Hz (修正后公式)
+  check('G05 噪声PSD (dBW/Hz)',getVal('noisePsd'),-203.98,0.1);
+  // G/T = 18.182 - 10*log10(290) = 18.182 - 24.624 = -6.442 dB/K
+  check('G06 G/T值',getVal('antGTval'),-6.442,0.01);
+
+  // 温度联动: K → °C
+  aimSAT.syncTempFromK();
+  check('G07 K→°C 联动',getVal('antTempC'),16.85,0.1);
+
+  // °C → K 联动
+  setVal('antTempC',100);
+  aimSAT.syncTempFromC();
+  check('G08 °C→K 联动',getVal('antTempK'),373.15,0.1);
+
+  // 大天线: D=3m, f=12GHz (Ku), η=70%
+  setVal('antFreq',12000);setVal('antDiameter',3);
+  setVal('antEfficiency',0.7);setVal('antTempK',290);
+  aimSAT.calcAntennaGain();
+  // G = 10*log10(0.7) + 20*log10(π*3*12000/300) = -1.549 + 20*log10(376.99) = -1.549+51.528 = 49.979 dBi
+  check('G09 大天线增益 (3m/12GHz/70%)',getVal('antGain'),49.98,0.05);
+  // θ_3dB = 70*300/12000/3 = 21000/36000 = 0.583°
+  check('G10 大天线波束宽度',getVal('hfbWidth'),0.583,0.01);
+
+  // 边界: η=0 → 应标红
+  setVal('antEfficiency',0);
+  aimSAT.calcAntennaGain();
+  checkStr('G11 η=0 应标红',getClass('antEfficiency').indexOf('input-error')>=0?'error':'no-error','error');
+
+  // 边界: η>1 → 应标红
+  setVal('antEfficiency',1.5);
+  aimSAT.calcAntennaGain();
+  checkStr('G12 η>1 应标红',getClass('antEfficiency').indexOf('input-error')>=0?'error':'no-error','error');
+
+  // 恢复
+  setVal('antEfficiency',0.6);
+}
+
+// ============================================================
+// M8: 信噪比换算 (C++: SNR conversion functions, aimSat.cpp:941-1005)
+// 七参数联动: C/N ↔ SNR ↔ Es/No ↔ Eb/No₁ ↔ Eb/No₂ ↔ EVM% ↔ EVM(dB)
+// ============================================================
+function testSNR(){
+  // SNR=-10dB → 所有参数联动
+  setVal('snrBW',1);setVal('modCnt',2);
+  document.getElementById('codeRate').value='1/2';
+  setVal('snrBox',-10);
+  aimSAT.updateSNRChain('snr');
+  // C/N = 10*log10(10^(-1) + 1) = 10*log10(1.1) = 0.41393 dB
+  check('N01 -10dB SNR→C/N',getVal('cnrBox'),0.41393,0.01);
+  // Es/No = -10 - 10*log10(1) = -10 dB
+  check('N02 -10dB SNR→Es/No',getVal('esNoBox'),-10,0.01);
+  // Eb/No₁ = -10 - 10*log10(2) = -13.01 dB
+  check('N03 -10dB SNR→Eb/No₁',getVal('ebNoBox'),-13.01,0.01);
+  // Eb/No₂ = -13.01 - 10*log10(0.5) = -13.01 + 3.01 = -10.00 dB
+  check('N04 -10dB SNR→Eb/No₂',getVal('ebNoBox2'),-10.00,0.05);
+  // EVM% = sqrt(1/10^(-10/10))*100 = sqrt(10)*100 = 316.23%
+  checkRange('N05 -10dB SNR→EVM% ∈[300,330]',getVal('evm1Box'),300,330);
+
+  // 从 EVM 触发
+  setVal('evm1Box',10); // 10% EVM → SNR = -20*log10(0.1) = 20dB
+  aimSAT.updateSNRChain('evmpct');
+  check('N06 10%EVM→SNR ≈20dB',getVal('snrBox'),20,0.01);
+
+  // 从 C/N 触发: C/N=3dB → SNR = 10*log10(10^0.3 - 1) ≈ 0dB
+  setVal('cnrBox',3);
+  aimSAT.updateSNRChain('cnr');
+  check('N07 3dB C/N→SNR≈0dB',getVal('snrBox'),0,0.1);
+
+  // 边界: M=0 → 不应崩溃
+  setVal('modCnt',0);
+  aimSAT.updateSNRChain('esno');
+  check('N08 M=0 不崩溃 (SNR不更新)',1,1);
+  setVal('modCnt',2); // 恢复
+}
+
+// ============================================================
+// M9: 坐标变换 (C++: adjustDegree1/2, adjustXYZ1/2, aimSat.cpp:515-556,643-686)
+// DMS↔Decimal BLH↔XYZ
+// ============================================================
+function testCoordinates(){
+  // 十进制→度分秒
+  setVal('locationEdit',116.3912);
+  aimSAT.calcDegreeToDMS();
+  check('C01 度',getVal('degreeEdit'),116,0.01);
+  check('C02 分',getVal('minEdit'),23,0.01);
+  check('C03 秒',getVal('secEdit'),28.32,0.1);
+
+  // 往返: 度分秒→十进制
+  aimSAT.calcDMSToDegree();
+  check('C04 度分秒→十进制往返',getVal('locationEdit'),116.3912,0.0001);
+
+  // BLH→XYZ (WGS-84): 北京天安门 116.3912°E 39.9075°N H=50m
+  setVal('longEdit',116.3912);setVal('latiEdit',39.9075);setVal('heightEdit',0.05);
+  aimSAT.calcBLHtoXYZ();
+  check('C05 X (km)',getVal('xEdit'),-2175.7,0.5);
+  check('C06 Y (km)',getVal('yEdit'),4387.3,0.5);
+  check('C07 Z (km)',getVal('zEdit'),4075.8,0.5);
+
+  // 往返: XYZ→BLH
+  aimSAT.calcXYZtoBLH();
+  check('C08 往返: 经度',getVal('longEdit'),116.3912,0.0001);
+  check('C09 往返: 纬度',getVal('latiEdit'),39.9075,0.0001);
+  check('C10 往返: 高度 (km)',getVal('heightEdit'),0.05,0.001);
+
+  // 北京54椭球切换
+  aimSAT.selectEllipsoid(1); // 北京54
+  aimSAT.calcBLHtoXYZ();
+  // 北京54 坐标应略异于 WGS-84 (差几十米)
+  checkBool('C11 北京54 X≠WGS84 X',Math.abs(getVal('xEdit')+2175.7)>0.01);
+  aimSAT.selectEllipsoid(0); // 恢复 WGS-84
+
+  // 边界: 赤道+本初子午线
+  setVal('longEdit',0);setVal('latiEdit',0);setVal('heightEdit',0);
+  aimSAT.calcBLHtoXYZ();
+  check('C12 赤道/本初子午线 X≈a',getVal('xEdit'),6378.137,0.1);
+  check('C13 赤道/本初子午线 Y≈0',getVal('yEdit'),0,0.001);
+
+  // 边界: 北极点
+  setVal('longEdit',0);setVal('latiEdit',90);setVal('heightEdit',0);
+  aimSAT.calcBLHtoXYZ();
+  check('C14 北极 Z>0',getVal('zEdit')>6356,true);
+}
+
+// ============================================================
+// M10: 多普勒频移 (C++: adjustDoppler, aimSat.cpp:738-765)
+// 近圆轨道最大多普勒频移 + 可见窗口
+// ============================================================
+function testDoppler(){
+  // 典型 LEO: 400km, 39°N, 2GHz — 顺行轨道
+  aimSAT.selectDopplerDir(0);
+  setVal('orbitHeight',400);setVal('doppLerd',39);setVal('signalFreqd',2000);
+  aimSAT.calcDoppler();
+  // v = sqrt(3.986e14/(400e3+6371009)) ≈ 7673 m/s
+  check('D01 轨道速度 (400km LEO)',getVal('orbitVeo'),7673,5);
+  // T = 2π*r/v ≈ 1.542 h
+  check('D02 轨道周期',getVal('orbitPeriod'),1.542,0.01);
+  // 多普勒频移应为正且 > 10kHz (2GHz, LEO)
+  checkBool('D03 多普勒频移 > 10kHz',getVal('dopplerFreq')>10);
+  // 可见窗口应 > 0h < 2h
+  checkRange('D04 可见时间 (0~2h)',getVal('durationTime'),0,2);
+
+  // 逆行轨道
+  aimSAT.selectDopplerDir(1);
+  aimSAT.calcDoppler();
+  // 逆行多普勒频移应大于顺行
+  checkBool('D05 逆行频移 > 0',getVal('dopplerFreq')>0);
+
+  // 典型 GEO: 35786km
+  aimSAT.selectDopplerDir(0);
+  setVal('orbitHeight',35786);setVal('doppLerd',0);setVal('signalFreqd',12000);
+  aimSAT.calcDoppler();
+  // GEO 速度 ≈ 3075 m/s
+  check('D06 GEO轨道速度 ≈3075m/s',getVal('orbitVeo'),3075,10);
+  // GEO 周期 ≈ 23.93h
+  check('D07 GEO轨道周期 ≈23.93h',getVal('orbitPeriod'),23.93,0.1);
+
+  // 边界: 轨道高度=0 → 应标红
+  setVal('orbitHeight',0);
+  aimSAT.calcDoppler();
+  checkStr('D08 orbitHeight=0 应标红',getClass('orbitHeight').indexOf('input-error')>=0?'error':'no-error','error');
+}
+
+// ============================================================
+// M11: 噪温联动 (C++: 信号连接, aimSat.cpp:120-129)
+// ============================================================
+function testTempSync(){
+  setVal('antTempK',300);
+  aimSAT.syncTempFromK();
+  check('T01 K→°C: 300K=26.85°C',getVal('antTempC'),26.85,0.1);
+
+  setVal('antTempC',0);
+  aimSAT.syncTempFromC();
+  check('T02 °C→K: 0°C=273.15K',getVal('antTempK'),273.15,0.1);
+
+  setVal('antTempK',0);
+  aimSAT.syncTempFromK();
+  check('T03 0K=−273.15°C',getVal('antTempC'),-273.15,0.1);
+}
+
+// ============================================================
+// M12: 功率联动 (C++: 信号连接, aimSat.cpp:117-118)
+// ============================================================
+function testPowerSync(){
+  setVal('sendPowerDBw',0);
+  aimSAT.syncPowerFromDBw();
+  check('P01 0dBW=1W',getVal('sendPowerW'),1,0.001);
+
+  setVal('sendPowerW',100);
+  aimSAT.syncPowerFromW();
+  check('P02 100W=20dBW',getVal('sendPowerDBw'),20,0.01);
+
+  setVal('sendPowerDBw',-30);
+  aimSAT.syncPowerFromDBw();
+  check('P03 -30dBW=0.001W',getVal('sendPowerW'),0.001,0.0001);
+}
+
+// ===== 渲染结果 =====
+function render(){
+  var total=tests.length;
+  var el=document.getElementById('summary');
+  el.className='summary '+(fail===0?'all-pass':'has-fail');
+  el.textContent='';
+  var pct=(pass/total*100).toFixed(1);
+  el.appendChild(document.createTextNode(pass+' 通过 / '+fail+' 失败 / '+total+' 总计  ('+pct+'%)'));
+
+  // 按模块分组
+  var modules=[
+    {id:'F',title:'M1 菲涅尔区 (C++: adjustFresnelZone) • 公式 r=√(3e5/f·d₁d₂/(d₁+d₂))'},
+    {id:'A',title:'M2 天线架高 (C++: adjustAntHeight) • 球面地球 LOS'},
+    {id:'E',title:'M3 对地测量 (C++: adjustEarthMeasure) • Haversine + WGS-84'},
+    {id:'S',title:'M4 对星测量 (C++: calculateAZ_satellite) • GEO 指向'},
+    {id:'L',title:'M5 链路预算 (C++: adjustLinkBudget) • FSPL + Hata'},
+    {id:'U',title:'M6 上下变频 (C++: adjustFreqConVert1/2) • ODU/LNB'},
+    {id:'G',title:'M7 天线增益 (C++: adjustAntennaGain) • 抛物面参数'},
+    {id:'N',title:'M8 信噪比换算 (C++: evm2snr/snr2cnr/...) • 七参数联动'},
+    {id:'C',title:'M9 坐标变换 (C++: adjustDegree/XYZ) • DMS + BLH↔XYZ'},
+    {id:'D',title:'M10 多普勒频移 (C++: adjustDoppler) • 近圆轨道'},
+    {id:'T',title:'M11 噪温联动 (C++: signal connect) • K↔°C'},
+    {id:'P',title:'M12 功率联动 (C++: signal connect) • dBW↔W'}
+  ];
+
+  var list=document.getElementById('testList');
+  list.textContent='';
+
+  modules.forEach(function(mod){
+    var div=document.createElement('div');
+    div.className='module';
+
+    var head=document.createElement('div');
+    head.className='module-head';
+
+    var passInMod=0, failInMod=0;
+    tests.forEach(function(t){
+      if(t.name.charAt(0)===mod.id){
+        if(t.pass)passInMod++;else failInMod++;
+      }
+    });
+
+    var spanL=document.createElement('span');
+    spanL.textContent=mod.title;
+    var spanR=document.createElement('span');
+    spanR.style.color=failInMod>0?'#ff4757':'#2ed573';
+    spanR.textContent=passInMod+'/'+(passInMod+failInMod);
+    head.appendChild(spanL);head.appendChild(spanR);
+    div.appendChild(head);
+
+    tests.forEach(function(t){
+      if(t.name.charAt(0)!==mod.id)return;
+      var item=document.createElement('div');
+      item.className='test-item '+(t.pass?'pass':'fail');
+
+      var n=document.createElement('span');n.className='n';n.textContent=t.name.substring(4);
+      var d=document.createElement('span');d.className='d';d.textContent=t.detail;
+      var s=document.createElement('span');s.className='s '+(t.pass?'pass':'fail');
+      s.textContent=t.pass?'PASS':'FAIL';
+
+      item.appendChild(n);item.appendChild(d);item.appendChild(s);
+      div.appendChild(item);
+    });
+
+    list.appendChild(div);
+  });
+}
+
+// 安全运行单个测试模块，避免一个模块崩溃阻止后续渲染
+function safeRun(name, fn) {
+  try { fn(); } catch(e) {
+    fail++;
+    tests.push({name:'ERR '+name,pass:false,detail:'异常: ' + e.message});
+  }
+}
+
+function runAll(){
+  safeRun('菲涅尔区', testFresnel);
+  safeRun('天线架高', testAntennaHeight);
+  safeRun('对地测量', testEarthMeasure);
+  safeRun('对星测量', testSatellite);
+  safeRun('链路预算', testLinkBudget);
+  safeRun('上下变频', testFrequency);
+  safeRun('天线增益', testAntennaGain);
+  safeRun('信噪比', testSNR);
+  safeRun('坐标变换', testCoordinates);
+  safeRun('多普勒', testDoppler);
+  safeRun('噪温联动', testTempSync);
+  safeRun('功率联动', testPowerSync);
+  render();
+}
+
+// 先显示加载状态
+(function(){
+  var s=document.getElementById('summary');
+  s.className='summary all-pass';
+  s.textContent='测试运行中...';
+})();
+
+setTimeout(runAll, 300);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0a1628">
+<title data-i18n="app_title">aimSAT - 卫星通信工程计算</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="topBar">
+  <button id="hamburgerBtn" aria-label="菜单" onclick="aimSAT.openDrawer()">☰</button>
+  <h1>aimSAT</h1>
+  <span id="topSubtitle"></span>
+</header>
+
+<div id="drawerOverlay" onclick="aimSAT.closeDrawer()"></div>
+<nav id="drawerNav">
+  <div id="drawerHeader" data-i18n="drawer_header">功能导航</div>
+  <ul id="drawerList">
+    <li data-idx="5" onclick="aimSAT.switchSection(5)"><span class="icon">📡</span><span data-i18n="drawer_sat">对星测量</span></li>
+    <li data-idx="4" onclick="aimSAT.switchSection(4)"><span class="icon">🌍</span><span data-i18n="drawer_earth">对地测量</span></li>
+    <li data-idx="6" onclick="aimSAT.switchSection(6)"><span class="icon">📶</span><span data-i18n="drawer_link">链路预算</span></li>
+    <li data-idx="2" onclick="aimSAT.switchSection(2)"><span class="icon">🔴</span><span data-i18n="drawer_los">视距传播</span></li>
+    <li data-idx="3" onclick="aimSAT.switchSection(3)"><span class="icon">📐</span><span data-i18n="drawer_height">天线架高</span></li>
+    <li data-idx="7" onclick="aimSAT.switchSection(7)"><span class="icon">🔄</span><span data-i18n="drawer_freq">上下频率</span></li>
+    <li data-idx="8" onclick="aimSAT.switchSection(8)"><span class="icon">📡</span><span data-i18n="drawer_gain">天线增益</span></li>
+    <li data-idx="9" onclick="aimSAT.switchSection(9)"><span class="icon">📊</span><span data-i18n="drawer_snr">信噪比</span></li>
+    <li data-idx="10" onclick="aimSAT.switchSection(10)"><span class="icon">🗺</span><span data-i18n="drawer_coord">经纬度</span></li>
+    <li data-idx="11" onclick="aimSAT.switchSection(11)"><span class="icon">🚀</span><span data-i18n="drawer_doppler">多普勒</span></li>
+    <li data-idx="0" onclick="aimSAT.switchSection(0)"><span class="icon">🛰</span><span data-i18n="drawer_orbit">轨道速查</span></li>
+    <li data-idx="1" onclick="aimSAT.switchSection(1)"><span class="icon">📻</span><span data-i18n="drawer_rf">射频速查</span></li>
+  </ul>
+  <hr id="drawerSettingsSep">
+  <ul id="drawerSettings">
+    <li onclick="aimSAT.showSettingsPopup()"><span class="icon">⚙</span><span data-i18n="settings">设置</span></li>
+    <li onclick="aimSAT.showAbout()"><span class="icon">👤</span><span data-i18n="settings_about">作者：LiML</span></li>
+  </ul>
+</nav>
+
+<main id="contentArea">
+
+<!-- sec0: 轨道速查 -->
+<section id="sec0" class="section-container">
+<div class="section-title"><span>🛰</span><span data-i18n="sec0_title">轨道速查</span></div>
+<div class="section-desc" data-i18n="sec0_desc">地球平均半径：6371km &nbsp;|&nbsp; GEO轨道高度：35786km</div>
+<table class="ref-table">
+<tr><th data-i18n="th_orbit_type">轨道类型</th><th data-i18n="th_alt_range">高度范围</th><th data-i18n="th_period">周期</th><th data-i18n="th_coverage">覆盖范围</th><th data-i18n="th_usage">典型用途</th></tr>
+<tr><td>LEO</td><td>160~2000 km</td><td>~90 min</td><td data-i18n="cov_local">局部</td><td data-i18n="usage_leo">遥感、通信星座</td></tr>
+<tr><td>MEO</td><td>2000~35786 km</td><td>~12 h</td><td data-i18n="cov_regional">区域</td><td data-i18n="usage_meo">导航（GPS/北斗）</td></tr>
+<tr><td>GEO</td><td>35786 km</td><td>24 h</td><td data-i18n="cov_fixed">固定区域</td><td data-i18n="usage_geo">广播、通信</td></tr>
+<tr><td>HEO</td><td data-i18n="orbit_apogee">远地点>35786</td><td data-i18n="period_varies">变化</td><td data-i18n="cov_high_lat">高纬</td><td data-i18n="usage_heo">极地通信</td></tr>
+</table>
+<div class="section-desc" style="margin-top:10px">
+<span data-i18n="orbital_speed_note"><b>轨道速度</b>：v = √(GM/r)，GM = 3.986×10¹⁴ m³/s²</span><br>
+<span data-i18n="orbital_period_note"><b>轨道周期</b>：T = 2πr/v</span><br>
+<span data-i18n="geo_condition_note"><b>GEO条件</b>：轨道周期 = 地球自转周期(23h56m4s)</span>
+</div>
+<div class="schematic"><img src="res/20201117194029319.png" alt="轨道示意图" style="width:100%"></div>
+</section>
+
+<!-- sec1: 射频速查 -->
+<section id="sec1" class="section-container">
+<div class="section-title"><span>📻</span><span data-i18n="sec1_title">射频速查</span></div>
+<table class="ref-table">
+<tr><th data-i18n="th_band">波段</th><th data-i18n="th_freq_range">频率范围</th><th data-i18n="th_wavelength">波长</th><th data-i18n="th_usage_rf">典型用途</th></tr>
+<tr><td>VHF</td><td>30~300 MHz</td><td>1~10 m</td><td data-i18n="rf_vhf">广播、海事通信</td></tr>
+<tr><td>UHF</td><td>300~3000 MHz</td><td>0.1~1 m</td><td data-i18n="rf_uhf">电视、手机、卫星</td></tr>
+<tr><td>L</td><td>1~2 GHz</td><td>15~30 cm</td><td data-i18n="rf_l">GPS、卫星通信</td></tr>
+<tr><td>S</td><td>2~4 GHz</td><td>7.5~15 cm</td><td data-i18n="rf_s">雷达、WiFi</td></tr>
+<tr><td>C</td><td>4~8 GHz</td><td>3.75~7.5 cm</td><td data-i18n="rf_c">卫星下行</td></tr>
+<tr><td>X</td><td>8~12 GHz</td><td>2.5~3.75 cm</td><td data-i18n="rf_x">军事卫星、雷达</td></tr>
+<tr><td>Ku</td><td>12~18 GHz</td><td>1.67~2.5 cm</td><td data-i18n="rf_ku">DBS卫星电视</td></tr>
+<tr><td>K</td><td>18~27 GHz</td><td>1.11~1.67 cm</td><td data-i18n="rf_k">卫星通信</td></tr>
+<tr><td>Ka</td><td>27~40 GHz</td><td>0.75~1.11 cm</td><td data-i18n="rf_ka">高通量卫星</td></tr>
+</table>
+<div class="section-desc" style="margin-top:10px" data-i18n="sec1_desc">
+<b>自由空间损耗</b>：FSPL(dB) = 20log₁₀(d) + 20log₁₀(f) + 32.45（d:km, f:MHz）
+</div>
+<div class="schematic"><img src="res/mmexport1726.jpg" alt="射频示意图" style="width:100%"></div>
+</section>
+
+<!-- sec2: 视距传播 -->
+<section id="sec2" class="section-container">
+<div class="section-title"><span>🔴</span><span data-i18n="sec2_title">视距传播 - 菲涅尔区计算</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec2_input">输入参数</div>
+<div class="param-row"><label data-i18n="label_d1">距离 d1</label><input type="number" id="d1Len" min="0" step="any" value="0" oninput="aimSAT.calcFresnel()"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_d2">距离 d2</label><input type="number" id="d2Len" min="0" step="any" value="0" oninput="aimSAT.calcFresnel()"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_freq">工作频率</label><input type="number" id="waveFreq" min="0" step="any" value="1000" oninput="aimSAT.calcFresnel()"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n-html="label_r1" class="label-wrap">第一菲涅尔区<br>半径 r</label><input type="number" id="fresnelLen" readonly class="result-output"><span class="unit" data-i18n="unit_m">m</span></div>
+<div class="param-row"><label data-i18n-html="label_r2" class="label-wrap">最大菲涅尔区<br>半径</label><input type="number" id="fresnelLen2" readonly class="result-output"><span class="unit" data-i18n="unit_m">m</span></div>
+</div>
+<div class="section-desc" data-i18n="sec2_desc">
+<b>说明</b>：菲涅尔区是无线电波传播的椭球区域。为保证自由空间传播，该区域内不应有障碍物。通常满足 80% 的第一菲涅尔区半径即可。
+</div>
+<div class="schematic"><img src="res/Fresnel zones.jpg" alt="Fresnel zones" style="width:100%"><img src="res/fresnel.png" alt="菲涅尔区示意图" style="width:100%"></div>
+</section>
+
+<!-- sec3: 天线架高 -->
+<section id="sec3" class="section-container">
+<div class="section-title"><span>📐</span><span data-i18n="sec3_title">天线架高</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec2_input">输入参数</div>
+<div class="param-row"><label data-i18n="label_h1" class="label-wrap">发射天线高度 h1</label><input type="number" id="txAntHeight" step="any" value="0" min="0" oninput="aimSAT.calcAntennaHeight()"><span class="unit" data-i18n="unit_m">m</span></div>
+<div class="param-row"><label data-i18n="label_h2" class="label-wrap">接收天线高度 h2</label><input type="number" id="rxAntHeight" step="any" value="0" min="0" oninput="aimSAT.calcAntennaHeight()"><span class="unit" data-i18n="unit_m">m</span></div>
+<div class="param-row"><label data-i18n="label_index" class="label-wrap">折射校准因子</label><input type="number" id="refractionIndex" step="any" value="1" min="1" oninput="aimSAT.calcAntennaHeight()"><span class="unit"></span></div>
+<div class="param-row"><label data-i18n="label_freq">工作频率</label><input type="number" id="signalFreqSp2" min="0" step="any" value="1000" oninput="aimSAT.calcAntennaHeight()"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_max_los" class="label-wrap">极限通视距离</label><input type="number" id="maxLosDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n-html="label_f_los" class="label-wrap">菲涅尔通视<br>距离</label><input type="number" id="fLosDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_clear_d" class="label-wrap">净空点距离 d1</label><input type="number" id="minclearDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_clear_h" class="label-wrap">净空点高度 r</label><input type="number" id="minclearHeight" readonly class="result-output"><span class="unit" data-i18n="unit_m">m</span></div>
+</div>
+<div class="section-desc" data-i18n-html="sec3_desc" style="margin-top:8px">
+菲涅尔通视距离：<br>不考虑大气折射时，无线电波以自由空间模型传输的最远距离。<br>
+极限通视距离：<br>不考虑菲涅尔区时，受大气折射影响，无线电波视距传输的最远距离。<br>
+折射因子为1时表示大气无折射。
+</div>
+<div class="schematic"><img src="res/erath2.png" alt="地球示意图"><img src="res/LOS_Blog.jpg" alt="LOS Blog"></div>
+</section>
+
+<!-- sec4: 对地测量 -->
+<section id="sec4" class="section-container">
+<div class="section-title"><span>🌍</span><span data-i18n="sec4_title">对地测量</span></div>
+<div class="param-group">
+<div class="group-title"><span data-i18n="sec4_posA" style="margin-right:10px">观察者</span> <button class="gps-btn" onclick="aimSAT.readGPS('locationAlon','locationAlati')" title="GPS定位" data-i18n-title="gps_title">📍<span data-i18n="gps_label">获取位置</span></button><span class="gps-hint" data-i18n="gps_hint">请开启定位权限</span></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lng">经度</label><input type="number" id="locationAlon" min="-180" max="180" step="any" value="116.0" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_degE">°E</span></div></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lat">纬度</label><input type="number" id="locationAlati" min="-90" max="90" step="any" value="39.0" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_degN">°N</span></div></div>
+<div class="param-row"><label data-i18n="label_height">高度</label><input type="number" id="aHeight" min="0" step="any" value="0" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_m">m</span></div>
+</div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec4_posB">目标</div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lng">经度</label><input type="number" id="locationBlon" min="-180" max="180" step="any" value="116.5" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_degE">°E</span></div></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lat">纬度</label><input type="number" id="locationBlati" min="-90" max="90" step="any" value="39.5" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_degN">°N</span></div></div>
+<div class="param-row"><label data-i18n="label_height">高度</label><input type="number" id="bHeight" min="0" step="any" value="0" oninput="aimSAT.calcEarthMeasure()"><span class="unit" data-i18n="unit_m">m</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_b_ele">仰角</label><input type="number" id="bElevation" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_b_az">方位角</label><input type="number" id="azAB" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_sp_dist" class="label-wrap">球面距离</label><input type="number" id="spDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_dir_dist" class="label-wrap">直线距离</label><input type="number" id="abDirDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_delay" class="label-wrap">传输时延</label><input type="number" id="distanceDly" readonly class="result-output"><span class="unit" data-i18n="unit_ms">ms</span></div>
+<div class="param-row"><label data-i18n="label_los">通视状态</label><input type="text" id="bPass" readonly class="result-output" style="text-align:right"><span class="unit"></span></div>
+</div>
+	<div class="schematic"><img src="res/2026EARTH.jpg" alt="地球示意图"></div>
+</section>
+
+<!-- sec5: 对星测量 -->
+<section id="sec5" class="section-container">
+<div class="section-title"><span>📡</span><span data-i18n="sec5_title">对星测量</span></div>
+<div class="param-group">
+<div class="group-title"><span data-i18n="sec5_station" style="margin-right:10px">观察者</span> <button class="gps-btn" onclick="aimSAT.readGPS('esLongitude','esLatitude')" title="GPS定位" data-i18n-title="gps_title">📍<span data-i18n="gps_label">获取位置</span></button><span class="gps-hint" data-i18n="gps_hint">请开启定位权限</span></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lng">经度</label><input type="number" id="esLongitude" min="-180" max="180" step="any" value="116.0" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_degE">°E</span></div></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lat">纬度</label><input type="number" id="esLatitude" min="-90" max="90" step="any" value="39.0" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_degN">°N</span></div></div>
+<div class="param-row"><label data-i18n="label_height">高度</label><input type="number" id="esHeight" min="0" step="any" value="0" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_km">km</span></div>
+</div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec5_sat">卫星</div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lng">经度</label><input type="number" id="satLongitude" min="-180" max="180" step="any" value="116.0" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_degE">°E</span></div></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_lat">纬度</label><input type="number" id="satLatitude" min="-90" max="90" step="any" value="0" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_degN">°N</span></div></div>
+<div class="param-row"><label data-i18n="label_height">高度</label><input type="number" id="satHeight" min="0" step="any" value="35786" oninput="aimSAT.calcSatellite()"><span class="unit" data-i18n="unit_km">km</span></div>
+	<div class="section-desc" style="margin-top:0;margin-bottom:0;padding-left:90px" data-i18n="hint_geo_alt">GEO高度=35786km</div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_el">仰角</label><input type="number" id="elevation" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_az">方位角</label><input type="number" id="azimuth" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_range">星地距离</label><input type="number" id="maxDistance" readonly class="result-output"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_polar">极化角</label><input type="number" id="polarization" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_rt_delay" class="label-wrap">往返时延</label><input type="number" id="delayEdit" readonly class="result-output"><span class="unit" data-i18n="unit_ms">ms</span></div>
+<div class="param-row"><label data-i18n="label_sat_state">卫星状态</label><input type="text" id="visualCombo" readonly class="result-output" style="text-align:right"><span class="unit"></span></div>
+</div>
+<div class="schematic"><img src="res/azimuth.jpg" alt="方位角示意图"></div>
+</section>
+
+<!-- sec6: 链路预算 -->
+<section id="sec6" class="section-container">
+<div class="section-title"><span>📶</span><span data-i18n="sec6_title">链路预算</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec6_tx">📤 发射</div>
+<div class="param-row"><label data-i18n="label_power_dbw">发射功率</label><input type="number" id="sendPowerDBw" step="any" value="0" oninput="aimSAT.syncPowerFromDBw()" style="flex:1"><span class="unit" data-i18n="unit_dBW" style="min-width:28px">dBW</span><input type="number" id="sendPowerW" step="any" value="1" oninput="aimSAT.calcLinkBudget()" style="flex:1"><span class="unit" data-i18n="unit_W" style="min-width:20px">W</span></div>
+<div class="param-row"><label data-i18n="label_loss">插入损耗</label><input type="number" id="sendlineLoss" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="0"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_gain">天线增益</label><input type="number" id="sendAntGain" step="any" value="0" oninput="aimSAT.calcLinkBudget()"><span class="unit" data-i18n="unit_dBi">dBi</span></div>
+<div class="param-row"><label data-i18n="label_eirp">EIRP</label><input type="number" id="sendEIRP" readonly class="result-output"><span class="unit" data-i18n="unit_dBW">dBW</span></div>
+</div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec6_prop">📡 传播</div>
+<div class="radio-group" style="margin-bottom:6px">
+  <span id="mode1" class="radio-chip selected" onclick="aimSAT.selectMode(0)" data-i18n="radio_free">自由空间</span>
+  <span id="mode2" class="radio-chip" onclick="aimSAT.selectMode(1)" data-i18n="radio_hata">Okumura-Hata</span>
+</div>
+<div class="param-row"><label data-i18n="label_dist">传输距离</label><input type="number" id="linkDistance" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="10"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_freq">信号频率</label><input type="number" id="signalFreqBox" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="1000"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+<div id="hataSection" class="hata-section">
+<div class="radio-group" style="margin-bottom:6px">
+  <span id="senCombo1" class="radio-chip selected" onclick="aimSAT.selectHataScene(0)" data-i18n="radio_big_city">大城市</span>
+  <span id="senCombo2" class="radio-chip" onclick="aimSAT.selectHataScene(1)" data-i18n="radio_small_city">中小城市</span>
+  <span id="senCombo3" class="radio-chip" onclick="aimSAT.selectHataScene(2)" data-i18n="radio_suburb">郊区</span>
+  <span id="senCombo4" class="radio-chip" onclick="aimSAT.selectHataScene(3)" data-i18n="radio_rural">农村</span>
+</div>
+<div class="param-row"><label data-i18n="label_tx_h">TX天线高度</label><input type="number" id="txAntHBox" step="any" oninput="aimSAT.calcLinkBudget()" value="30"><span class="unit" data-i18n="unit_m">m</span></div>
+<div class="param-row"><label data-i18n="label_rx_h">RX天线高度</label><input type="number" id="rxAntHBox" step="any" oninput="aimSAT.calcLinkBudget()" value="10"><span class="unit" data-i18n="unit_m">m</span></div>
+</div>
+<div class="param-row"><label data-i18n="label_pathloss">路径衰减</label><input type="number" id="pathLoss" readonly class="result-output"><span class="unit" data-i18n="unit_dB">dB</span></div>
+</div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec6_rx">📥 接收</div>
+<div class="param-row"><label data-i18n="label_gain">天线增益</label><input type="number" id="recvAntGain" step="any" value="3" oninput="aimSAT.calcLinkBudget()"><span class="unit" data-i18n="unit_dBi">dBi</span></div>
+<div class="param-row"><label data-i18n="label_loss">插入损耗</label><input type="number" id="recvLinkLoss" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="0"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_noise_temp">噪声温度</label><input type="number" id="recvAntTemp" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="290"><span class="unit" data-i18n="unit_K">K</span></div>
+<div class="param-row"><label data-i18n="label_bw">信号带宽</label><input type="number" id="recvBW" min="0" oninput="aimSAT.calcLinkBudget()" step="any" value="1"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_rx_power">接收功率</label><input type="number" id="recvPowerDBm" readonly class="result-output"><span class="unit" data-i18n="unit_dBm">dBm</span></div>
+<div class="param-row"><label data-i18n="label_noise">噪声功率</label><input type="number" id="recvNoise" readonly class="result-output"><span class="unit" data-i18n="unit_dBm">dBm</span></div>
+<div class="param-row"><label data-i18n="label_gt">G/T 值</label><input type="number" id="recvPowerGT" readonly class="result-output"><span class="unit" data-i18n="unit_dBK">dB/K</span></div>
+<div class="param-row"><label data-i18n="label_snr">SNR</label><input type="number" id="recvSNR" readonly class="result-output"><span class="unit" data-i18n="unit_dB">dB</span></div>
+</div>
+<div class="schematic"><img src="res/fading.png" alt="衰落示意图"></div>
+</section>
+
+<!-- sec7: 上下频率 -->
+<section id="sec7" class="section-container">
+<div class="section-title"><span>🔄</span><span data-i18n="sec7_title">上下频率变换</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec7_input">参数输入</div>
+<div class="param-row"><label data-i18n="label_send_freq">发射频率</label><input type="number" id="sendFreq" step="any" value="6000"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+<div class="param-row">
+  <label data-i18n="label_buc">BUC频率</label>
+  <span id="oduHi" class="wide-toggle" onclick="aimSAT.toggleODULO()" data-i18n="radio_high_lo">高本振</span>
+  <input type="number" id="oduFreq" step="any" value="5150" style="flex:1"><span class="unit" data-i18n="unit_mhz">MHz</span>
+</div>
+<div class="param-row"><label data-i18n="label_sat_trans" class="label-wrap">星转差</label><input type="number" id="satTransFreq" step="any" value="2225"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+<div class="param-row">
+  <label data-i18n="label_lnb">LNB频率</label>
+  <span id="lnbHi" class="wide-toggle" onclick="aimSAT.toggleLNBLO()" data-i18n="radio_high_lo">高本振</span>
+  <input type="number" id="lnbFreq" step="any" value="5150" style="flex:1"><span class="unit" data-i18n="unit_mhz">MHz</span>
+</div>
+<div class="param-row"><label data-i18n="label_recv_freq">接收频率</label><input type="number" id="recvFreq" step="any" value="1070"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec7_result">中间结果</div>
+<div class="param-row"><label data-i18n="label_odu_out" class="label-wrap">BUC输出频率</label><input type="number" id="oduOutFreq" readonly class="result-output"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+<div class="param-row"><label data-i18n-html="label_lnb_in" class="label-wrap">LNB输入<br>频率</label><input type="number" id="lnbInFreq" readonly class="result-output"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="action-row">
+  <button class="action-btn" onclick="aimSAT.calcFreqSendToRecv()" data-i18n="sec7_send2recv">发送→接收</button>
+  <button class="action-btn" onclick="aimSAT.calcFreqRecvToSend()" data-i18n="sec7_recv2send">接收→发送</button>
+</div>
+	<div class="section-desc" style="margin-top:8px" data-i18n-html="sec7_desc">1.设置发射频率，点击发送→接收，计算接收频率<br>2.设置接收频率，点击接收→发送，计算发射频率</div>
+</section>
+
+<!-- sec8: 天线增益 -->
+<section id="sec8" class="section-container">
+<div class="section-title"><span>📡</span><span data-i18n="sec8_title">抛物面天线增益</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec2_input">输入参数</div>
+<div class="param-row"><label data-i18n="label_freq">信号频率</label><input type="number" id="antFreq" min="0" step="any" value="1000" oninput="aimSAT.calcAntennaGain()"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+<div class="param-row"><label data-i18n="label_diam" class="label-wrap">天线直径</label><input type="number" id="antDiameter" min="0" step="any" value="1" oninput="aimSAT.calcAntennaGain()"><span class="unit" data-i18n="unit_m">m</span></div>
+<div class="param-row"><label data-i18n="label_eff">天线效率</label><input type="number" id="antEfficiency" step="any" value="0.6" min="0" max="1" oninput="aimSAT.calcAntennaGain()"><span class="unit" data-i18n="unit_01">0~1</span></div>
+<div class="param-row param-row-compact"><label data-i18n="label_noise_temp">噪声温度</label><input type="number" id="antTempK" min="0" step="any" value="290" oninput="aimSAT.syncTempFromK()"><span class="unit" data-i18n="unit_K">K</span><input type="number" id="antTempC" step="any" value="16.85" oninput="aimSAT.syncTempFromC()"><span class="unit" data-i18n="unit_c">°C</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_ant_gain">天线增益</label><input type="number" id="antGain" readonly class="result-output"><span class="unit" data-i18n="unit_dBi">dBi</span></div>
+<div class="param-row"><label data-i18n="label_gt">G/T 值</label><input type="number" id="antGTval" readonly class="result-output"><span class="unit" data-i18n="unit_dBK">dB/K</span></div>
+<div class="param-row"><label data-i18n="label_ape" class="label-wrap">有效孔径</label><input type="number" id="realApe" readonly class="result-output"><span class="unit" data-i18n="unit_m2">m²</span></div>
+<div class="param-row"><label data-i18n="label_3db" class="label-wrap">3dB 波束宽度</label><input type="number" id="hfbWidth" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n-html="label_fnb" class="label-wrap">第一零点波束<br>宽度</label><input type="number" id="fnbWidth" readonly class="result-output"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="param-row"><label data-i18n="label_psd">噪声PSD</label><input type="number" id="noisePsd" readonly class="result-output"><span class="unit" data-i18n="unit_dBmHz">dBm/Hz</span></div>
+</div>
+<div class="section-desc" data-i18n-html="sec8_desc" style="margin-top:8px">
+噪声温度 = (1-a)·To + a·Te<br>
+a：天线系统传输效率（馈源、传输线的衰减引起的传输损失）<br>
+To：天馈系统本身噪声温度，常温条件为 290K<br>
+Te：天线等效噪声温度 = 天空噪声 + 地面噪声 + 插入网络损耗噪声
+</div>
+<div class="schematic"><img src="res/beam2.jpg" alt="波束示意图" style="width:100%"></div>
+</section>
+
+<!-- sec9: 信噪比 -->
+<section id="sec9" class="section-container">
+<div class="section-title"><span>📊</span><span data-i18n="sec9_title">信噪比换算</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec9_mod">调制参数</div>
+<div class="param-row"><label data-i18n="label_mod">调制阶数 M</label><input type="number" id="modCnt" step="1" value="1" min="1" oninput="aimSAT.updateSNRChain('modCnt')"><span class="unit" data-i18n="unit_bpsk">BPSK=1</span></div>
+<div class="param-row"><label data-i18n="label_code">内码码率</label><input type="text" id="codeRate" value="1/2" pattern="[1-9]\d*\/[1-9]\d*" title="格式: x/y，x<y，x、y 为正整数" oninput="aimSAT.updateSNRChain('codeRate')" style="text-align:right"><span class="unit" data-i18n="unit_code">如 1/2</span></div>
+<div class="param-row"><label data-i18n="label_demod_bw" class="label-wrap">调制速率/解调带宽</label><input type="number" id="snrBW" step="any" value="1" min="0.0001" oninput="aimSAT.updateSNRChain('bw')"><span class="unit"></span></div>
+	</div>
+	<div class="param-group">
+<div class="group-title" data-i18n="sec9_sig">信号质量参数</div>
+<div class="param-row"><label data-i18n="label_cnr">(C+N)/N</label><input type="number" id="cnrBox" step="any" value="0" oninput="aimSAT.updateSNRChain('cnr')"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_snr">SNR</label><input type="number" id="snrBox" step="any" value="-10" oninput="aimSAT.updateSNRChain('snr')"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label>Es/No</label><input type="number" id="esNoBox" step="any" value="0" oninput="aimSAT.updateSNRChain('esno')"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_ebno1">Eb/No₁</label><input type="number" id="ebNoBox" step="any" value="0" oninput="aimSAT.updateSNRChain('ebno1')"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_ebno2">Eb/No₂</label><input type="number" id="ebNoBox2" step="any" value="0" oninput="aimSAT.updateSNRChain('ebno2')"><span class="unit" data-i18n="unit_dB">dB</span></div>
+<div class="param-row"><label data-i18n="label_evm_pct">EVM</label><input type="number" id="evm1Box" readonly class="result-output"><span class="unit">%(RMS)</span><input type="number" id="evmDbBox" readonly class="result-output"><span class="unit" data-i18n="unit_dB">dB</span></div>
+</div>
+<div class="schematic"><img src="res/SNR.png" alt="信噪比示意图"></div>
+</section>
+
+<!-- sec10: 经纬度 -->
+<section id="sec10" class="section-container">
+<div class="section-title"><span>🗺</span><span data-i18n="sec10_title">经纬度坐标变换</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec10_dms">度分秒 ↔ 十进制</div>
+<div class="param-row"><label data-i18n="label_decimal">十进制</label><input type="number" id="locationEdit" step="any" value="116.3912" oninput="aimSAT.calcDegreeToDMS()"><span class="unit" data-i18n="unit_deg">°</span></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_deg">度</label><input type="number" id="degreeEdit" step="1" value="116" oninput="aimSAT.calcDMSToDegree()"><span class="unit" data-i18n="unit_deg">°</span></div></div>
+<div class="flex-row"><div class="param-row"><label data-i18n="label_min">分</label><input type="number" id="minEdit" step="1" value="23" oninput="aimSAT.calcDMSToDegree()"><span class="unit">'</span></div></div>
+<div class="param-row"><label data-i18n="label_sec">秒</label><input type="number" id="secEdit" step="any" value="28.32" oninput="aimSAT.calcDMSToDegree()"><span class="unit">"</span></div>
+</div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec10_blh">BLH ↔ XYZ 坐标变换</div>
+<div>
+<div class="group-title">XYZ (km)</div>
+<div class="param-row"><label data-i18n="label_x">X</label><input type="number" id="xEdit" step="any" value="0" oninput="aimSAT.calcXYZtoBLH()"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_y">Y</label><input type="number" id="yEdit" step="any" value="0" oninput="aimSAT.calcXYZtoBLH()"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_z">Z</label><input type="number" id="zEdit" step="any" value="0" oninput="aimSAT.calcXYZtoBLH()"><span class="unit" data-i18n="unit_km">km</span></div>
+</div>
+<div>
+<div class="group-title">BLH</div>
+<div class="param-row"><label data-i18n="label_long">经度 L</label><input type="number" id="longEdit" min="-180" max="180" step="any" value="116" oninput="aimSAT.calcBLHtoXYZ()"><span class="unit" data-i18n="unit_degE">°E</span></div>
+<div class="param-row"><label data-i18n="label_lat_b">纬度 B</label><input type="number" id="latiEdit" min="-90" max="90" step="any" value="39" oninput="aimSAT.calcBLHtoXYZ()"><span class="unit" data-i18n="unit_degN">°N</span></div>
+<div class="param-row"><label data-i18n="label_h">高度 H</label><input type="number" id="heightEdit" step="any" value="0" oninput="aimSAT.calcBLHtoXYZ()"><span class="unit" data-i18n="unit_km">km</span></div>
+</div>
+</div>
+	<div class="schematic"><img src="res/cood.jpeg" alt="坐标示意图"></div>
+</section>
+
+<!-- sec11: 多普勒 -->
+<section id="sec11" class="section-container">
+<div class="section-title"><span>🚀</span><span data-i18n="sec11_title">近圆轨道多普勒</span></div>
+<div class="param-group">
+<div class="group-title" data-i18n="sec2_input">输入参数</div>
+<div class="radio-group" style="margin-bottom:6px">
+  <span id="dirPrograde" class="radio-chip selected" onclick="aimSAT.selectDopplerDir(0)" data-i18n="radio_prograde">顺行</span>
+  <span id="dirRetrograde" class="radio-chip" onclick="aimSAT.selectDopplerDir(1)" data-i18n="radio_retrograde">逆行</span>
+</div>
+<div class="param-row"><label data-i18n="label_orbit_h">轨道高度</label><input type="number" id="orbitHeight" step="any" value="100" min="0" oninput="aimSAT.calcDoppler()"><span class="unit" data-i18n="unit_km">km</span></div>
+<div class="param-row"><label data-i18n="label_ground_lat" class="label-wrap">地面纬度</label><input type="number" id="doppLerd" min="-90" max="90" step="any" value="39" oninput="aimSAT.calcDoppler()"><span class="unit" data-i18n="unit_degN">°N</span></div>
+<div class="param-row"><label data-i18n="label_freq">信号频率</label><input type="number" id="signalFreqd" min="0" step="any" value="1000" oninput="aimSAT.calcDoppler()"><span class="unit" data-i18n="unit_mhz">MHz</span></div>
+</div>
+<div class="result-group">
+<div class="group-title" data-i18n="sec2_result">计算结果</div>
+<div class="param-row"><label data-i18n="label_vel">轨道速度</label><input type="number" id="orbitVeo" readonly class="result-output"><span class="unit" data-i18n="unit_ms2">m/s</span></div>
+<div class="param-row"><label data-i18n="label_period">轨道周期</label><input type="number" id="orbitPeriod" readonly class="result-output"><span class="unit" data-i18n="unit_h">h</span></div>
+<div class="param-row"><label data-i18n-html="label_doppler" class="label-wrap">最大多普勒频移</label><input type="number" id="dopplerFreq" readonly class="result-output"><span class="unit" data-i18n="unit_kHz">kHz</span></div>
+</div>
+<div class="section-desc" data-i18n-html="sec11_desc" style="margin-top:8px">
+最大多普勒：<br>发生在可视区边缘，+ 进入可视区，&minus; 离开可视区。<br>
+顺行：<br>卫星轨迹过观察者天顶，且与地球自转轨迹接近同向时出现。<br>
+逆行：<br>卫星轨迹过观察者天顶，且与地球自转轨迹反向时出现。
+</div>
+<div class="schematic"><img src="res/doppler.png" alt="多普勒示意图" style="width:100%"></div>
+</section>
+
+</main>
+
+<footer id="bottomBar">
+  <button data-target="5" onclick="aimSAT.switchSection(5)" class="active" id="tab5"><span class="icon">📡</span><span data-i18n="tab_sat">对星测量</span></button>
+  <button data-target="4" onclick="aimSAT.switchSection(4)" id="tab4"><span class="icon">🌍</span><span data-i18n="tab_earth">对地测量</span></button>
+  <button data-target="6" onclick="aimSAT.switchSection(6)" id="tab6"><span class="icon">📶</span><span data-i18n="tab_link">链路预算</span></button>
+  <button data-target="99" onclick="aimSAT.openDrawer()" id="tabMore"><span class="icon">📋</span><span data-i18n="tab_more">更多</span></button>
+</footer>
+
+<div id="aboutOverlay" onclick="aimSAT.hideAbout()">
+  <div id="aboutDialog" onclick="event.stopPropagation()">
+    <h2 data-i18n="about_title">关于 aimSAT</h2>
+    <p id="aboutVersion" data-i18n="about_version">版本：V5.0</p>
+    <p id="aboutAuthor" data-i18n="about_author">作者：LiML</p>
+    <p id="aboutEmail" data-i18n="about_email">邮箱：^_^</p>
+    <button onclick="aimSAT.hideAbout()" id="aboutClose" data-i18n="about_close">关闭</button>
+  </div>
+</div>
+
+<div id="settingsOverlay" onclick="aimSAT.hideSettingsPopup()">
+  <div id="settingsDialog" onclick="event.stopPropagation()">
+    <h2 data-i18n="settings_title">系统设置</h2>
+    <div class="settings-row">
+      <span class="settings-row-label" data-i18n="settings_lang">语言</span>
+      <div class="settings-row-chips" id="settingsLangOpts">
+        <span class="settings-chip selected" data-val="zh" onclick="aimSAT.switchLang('zh')" data-i18n="lang_zh">中文</span>
+        <span class="settings-chip" data-val="en" onclick="aimSAT.switchLang('en')" data-i18n="lang_en">English</span>
+      </div>
+    </div>
+    <div class="settings-row">
+      <span class="settings-row-label" data-i18n="settings_theme">主题</span>
+      <div class="settings-row-chips" id="settingsThemeOpts">
+        <span class="settings-chip settings-theme-item selected" data-val="dark" onclick="aimSAT.switchTheme('dark')" data-i18n="theme_dark">暗色</span>
+        <span class="settings-chip settings-theme-item" data-val="light" onclick="aimSAT.switchTheme('light')" data-i18n="theme_light">亮色</span>
+      </div>
+    </div>
+<button onclick="aimSAT.hideSettingsPopup()" class="settings-dialog-close" data-i18n="settings_close">关闭</button>
+  </div>
+</div>
+
+<script src="js/aimsat.js"></script>
+</body>
+</html>

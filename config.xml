@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="org.qtproject.aimSAT" version="2025.05.24"
+        xmlns="http://www.w3.org/ns/widgets"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>aimSAT</name>
+    <description>卫星通信工程计算工具</description>
+    <author email="aimsat@example.com" href="https://github.com/aimsat">aimSAT Team</author>
+
+    <content src="index.html" />
+
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+
+    <!-- AndroidX -->
+    <preference name="AndroidXEnabled" value="true" />
+    <preference name="GradlePluginGoogleServicesEnabled" value="false" />
+
+    <!-- 屏幕配置 -->
+    <preference name="Orientation" value="default" />
+    <preference name="Fullscreen" value="false" />
+    <preference name="StatusBarOverlaysWebView" value="false" />
+    <preference name="StatusBarBackgroundColor" value="#0a1628" />
+    <preference name="StatusBarStyle" value="lightcontent" />
+    <preference name="loadUrlTimeoutValue" value="60000" />
+
+    <!-- Android 平台 -->
+    <platform name="android">
+        <preference name="android-targetSdkVersion" value="36" />
+        <preference name="android-compileSdkVersion" value="36" />
+        <preference name="android-minSdkVersion" value="26" />
+
+        <!-- 仅 arm64 -->
+        <preference name="android-abi-list" value="arm64-v8a" />
+
+        <!-- 图标（使用原 Qt 项目的图标资源） -->
+        
+        
+        
+        
+        
+        
+
+        <!-- 权限配置 -->
+        <config-file parent="/manifest" target="AndroidManifest.xml">
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+        </config-file>
+    </platform>
+
+    <!-- 插件 -->
+    <plugin name="cordova-plugin-geolocation" spec="^5.0.0">
+        <variable name="GPS_REQUIRED" value="true" />
+    </plugin>
+    <plugin name="cordova-plugin-vibration" spec="^3.1.1" />
+</widget>
